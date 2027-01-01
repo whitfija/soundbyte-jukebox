@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('includes/head'); %>
+    <link rel="stylesheet" type="text/css" href="/css/album_list.css">
+</head>
+<body>
+    <%- include('includes/nav'); %>
+
+    <div class="content">
+        <div class="controls">
+            <button id="toggleView"><img id="toggleIcon" src="/img/nav/list_icon.png" alt="Toggle View"></button>
+            <button id="saveOrder"><img id="saveIcon" src="/img/nav/save_icon.png" alt="Save Order"></button>
+        </div>  
+        <%- include('includes/album_grid'); %>
+        <%- include('includes/album_list'); %>
+    </div>
+
+    <script src="/js/album_list.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+    <script src="/js/album_sorting.js"></script>
+</body>
+</html>
