@@ -22,10 +22,6 @@ jobs:
           channelId: live
           projectId: soundbyte-jukebox
           entryPoint: jukebox/src
-      - run: firebase login:ci
-        working-directory: jukebox/src
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
       - run: firebase deploy --only functions --project soundbyte-jukebox
         working-directory: jukebox/src
         env:
