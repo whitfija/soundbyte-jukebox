@@ -191,9 +191,10 @@ if (toggleSortDirectionButton) {
 const battleSelectedButton = document.getElementById('battleSelected');
 if (battleSelectedButton) {
     let selectedIDs = new Set();
+    let pressPos = null;
 
     function updateBattleButton() {
-        battleSelectedButton.style.display = selectedIDs.size > 2 ? '' : 'none';
+        battleSelectedButton.style.display = selectedIDs.size > 1 ? '' : 'none';
     }
 
     function toggleSelection(card) {
@@ -216,8 +217,19 @@ if (battleSelectedButton) {
         window.location.href = `/battle/grid?ids=${ids}&window=${windowSize}`;
     });
 
-    // click a card to select/deselect (ignore clicks on links inside cards)
+    // click a card to select/deselect (ignore clicks on links inside cards,
+    // and ignore if the pointer dragged — that's a Sortable reorder, not a pick)
+    document.addEventListener('mousedown', e => {
+        const card = e.target.closest('[data-id]');
+        pressPos = card ? { x: e.clientX, y: e.clientY, card } : null;
+    });
+
     document.addEventListener('click', e => {
+        if (!pressPos) return;
+        const moved = Math.abs(e.clientX - pressPos.x) > 5 || Math.abs(e.clientY - pressPos.y) > 5;
+        pressPos = null;
+        if (moved) return;
+
         const card = e.target.closest('[data-id]');
         if (!card || !card.closest('.albums-grid, .albums-list')) return;
         if (e.target.closest('a, button')) return;

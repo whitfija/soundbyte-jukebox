@@ -20,3 +20,9 @@ jobs:
           channelId: live
           projectId: soundbyte-jukebox
           entryPoint: jukebox/src
+      - run: echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUNDBYTE_JUKEBOX }}" > functions/config/serviceAccountKey.json
+        working-directory: jukebox/src
+      - run: firebase deploy --only functions --project soundbyte-jukebox
+        working-directory: jukebox/src
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: functions/config/serviceAccountKey.json
