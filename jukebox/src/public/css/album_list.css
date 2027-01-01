@@ -93,6 +93,12 @@
     z-index: 5;
 }
 
+.album-card.selected {
+    outline: 4px solid var(--sunflower-yellow);
+    outline-offset: 2px;
+    z-index: 6;
+}
+
 .album-image {
     width: 90%;
     height: 90%;

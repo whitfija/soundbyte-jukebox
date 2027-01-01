@@ -99,6 +99,7 @@ router.get('/grid', requireAuth, async (req, res) => {
   try {
     const count = Math.min(Number(req.query.count) || 9, 25);
     const windowSize = Number(req.query.window) || 250;
+    const idsParam = req.query.ids;
 
     const snapshot = await admin.firestore()
       .collection('albums')
@@ -111,18 +112,30 @@ router.get('/grid', requireAuth, async (req, res) => {
       throw new Error('not enough albums');
     }
 
-    const cap = Math.min(count, albums.length);
+    let selected;
 
-    // pick a random anchor, then nearest neighbors by ranking for a coherent sort set
-    const anchor = albums[Math.floor(Math.random() * albums.length)];
-    const others = albums
-      .filter(a => a.albumID !== anchor.albumID)
-      .sort((a, b) => Math.abs(a.ranking - anchor.ranking) - Math.abs(b.ranking - anchor.ranking));
+    if (idsParam) {
+      // battle specific albums sent from the sort page
+      const requestedIDs = idsParam.split(',').map(Number).filter(Boolean);
+      selected = albums.filter(a => requestedIDs.includes(a.albumID));
+      if (selected.length < 2) {
+        throw new Error('need at least 2 selected albums');
+      }
+      selected.sort((a, b) => a.ranking - b.ranking);
+    } else {
+      const cap = Math.min(count, albums.length);
 
-    const selected = [anchor, ...others.slice(0, cap - 1)]
-      .sort((a, b) => a.ranking - b.ranking);
+      // pick a random anchor, then nearest neighbors by ranking for a coherent sort set
+      const anchor = albums[Math.floor(Math.random() * albums.length)];
+      const others = albums
+        .filter(a => a.albumID !== anchor.albumID)
+        .sort((a, b) => Math.abs(a.ranking - anchor.ranking) - Math.abs(b.ranking - anchor.ranking));
 
-    res.render('battle-grid', { albums: selected, windowSize, count: cap });
+      selected = [anchor, ...others.slice(0, cap - 1)]
+        .sort((a, b) => a.ranking - b.ranking);
+    }
+
+    res.render('battle-grid', { albums: selected, windowSize, count: selected.length });
   } catch (err) {
     res.status(400).send(err.message);
   }
