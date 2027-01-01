@@ -186,3 +186,41 @@ if (toggleSortDirectionButton) {
         filterAlbums();
     });
 }
+
+// battle selection (sort page only)
+const battleSelectedButton = document.getElementById('battleSelected');
+if (battleSelectedButton) {
+    let selectedIDs = new Set();
+
+    function updateBattleButton() {
+        battleSelectedButton.style.display = selectedIDs.size > 2 ? '' : 'none';
+    }
+
+    function toggleSelection(card) {
+        const id = card.dataset.id;
+        if (!id) return;
+        if (selectedIDs.has(id)) {
+            selectedIDs.delete(id);
+            card.classList.remove('selected');
+        } else {
+            selectedIDs.add(id);
+            card.classList.add('selected');
+        }
+        updateBattleButton();
+    }
+
+    battleSelectedButton.addEventListener('click', () => {
+        const ids = [...selectedIDs].join(',');
+        const params = new URLSearchParams(window.location.search);
+        const windowSize = params.get('window') || 250;
+        window.location.href = `/battle/grid?ids=${ids}&window=${windowSize}`;
+    });
+
+    // click a card to select/deselect (ignore clicks on links inside cards)
+    document.addEventListener('click', e => {
+        const card = e.target.closest('[data-id]');
+        if (!card || !card.closest('.albums-grid, .albums-list')) return;
+        if (e.target.closest('a, button')) return;
+        toggleSelection(card);
+    });
+}

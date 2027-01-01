@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>battle grid | soundbyte</title>
+    <%- include('includes/head'); %>
+    <link rel="stylesheet" type="text/css" href="/css/battle.css">
+    <link rel="stylesheet" type="text/css" href="/css/album_list.css">
+</head>
+<body>
+    <%- include('includes/nav'); %>
+
+    <div class="content">
+        <div class="controls">
+            <a href="/battle" id="battle1v1"><img src="/img/nav/battle_icon.png" alt="1v1 Battle"></a>
+            <a href="/album/new" id="newAlbum"><img src="/img/nav/plus_icon.png" alt="New Album"></a>
+        </div>
+
+        <h1>battle grid</h1>
+
+        <div class="grid-controls">
+            <label>count
+                <select id="gridCountSelect">
+                    <option value="9" <%= count == 9 ? 'selected' : '' %>>9</option>
+                    <option value="12" <%= count == 12 ? 'selected' : '' %>>12</option>
+                    <option value="16" <%= count == 16 ? 'selected' : '' %>>16</option>
+                    <option value="25" <%= count == 25 ? 'selected' : '' %>>25</option>
+                </select>
+            </label>
+            <label>window
+                <select id="gridWindowSelect">
+                    <option value="1000" <%= windowSize == 1000 ? 'selected' : '' %>>easy</option>
+                    <option value="500" <%= windowSize == 500 ? 'selected' : '' %>>medium</option>
+                    <option value="250" <%= windowSize == 250 ? 'selected' : '' %>>hard</option>
+                </select>
+            </label>
+            <button id="reshuffleGrid">reshuffle</button>
+        </div>
+
+        <p id="gridStatus">click the winner first, then the loser</p>
+
+        <div class="albums-grid" id="battleGrid">
+            <% albums.forEach(album => { %>
+            <div class="album-card grid-card" data-id="<%= album.albumID %>">
+                <div class="album-image" style="background-image: url('<%= album.imageurl %>')"></div>
+                <div class="album-info">
+                    <div class="album-name"><%= album.album %></div>
+                    <div class="album-artist"><%= album.artist %></div>
+                </div>
+                <p class="album-ranking">#<%= album.ranking %></p>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+
+    <script src="/js/battle-grid.js"></script>
+</body>
+</html>

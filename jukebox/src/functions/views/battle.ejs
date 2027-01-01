@@ -14,7 +14,8 @@
             <a href="/album/new" id="newAlbum"><img id="newAlbum" src="/img/nav/plus_icon.png" alt="New Album"></a>
             <a href="/album/random" id="randomAlbum"><img id="randomAlbum" src="/img/nav/shuffle_icon.png" alt="Random Album"></a>
             <a href="/battle" id="battle"><img id="battle" src="/img/nav/battle_icon.png" alt="Album Battle"></a>
-        </div> 
+            <a href="/battle/grid" id="gridBattle"><img id="gridBattle" src="/img/nav/shuffle_icon.png" alt="Battle Grid"></a>
+        </div>
 
         <div class="battle-wrapper">
 
@@ -56,9 +57,16 @@
 
             <div class="battle-controls">
                 <button id="nextBattle">next</button>
+                <select id="staySelect">
+                    <option value="default" <%= stay === 'default' ? 'selected' : '' %>>default</option>
+                    <option value="winner" <%= stay === 'winner' ? 'selected' : '' %>>winner stays</option>
+                    <option value="loser" <%= stay === 'loser' ? 'selected' : '' %>>loser stays</option>
+                    <option value="left" <%= stay === 'left' ? 'selected' : '' %>>keep "<%= albumA.album %>"</option>
+                    <option value="right" <%= stay === 'right' ? 'selected' : '' %>>keep "<%= albumB.album %>"</option>
+                </select>
                 <select id="difficultySelect">
-                    <option value="1000">easy</option>
-                    <option value="500">medium</option>
+                    <option value="1000" <%= windowSize == 1000 ? 'selected' : '' %>>easy</option>
+                    <option value="500" <%= windowSize == 500 ? 'selected' : '' %>>medium</option>
                     <option value="250" <%= windowSize == 250 ? 'selected' : '' %>>hard</option>
                 </select>
             </div>

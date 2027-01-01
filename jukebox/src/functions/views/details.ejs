@@ -17,6 +17,7 @@
         <!-- <h2>edit album</h2> -->
         <%- include('includes/album_form', { album: album }) %>
         <a href="/album/new" style="margin-top: 2rem;"><button type="submit">Add New Album</button></a>
+        <a href="/battle?keep=<%= album.albumID %>&window=250" style="margin-top: 2rem; margin-left: 0.5rem;"><button>Battle</button></a>
     </div>
 
     <script src="/js/form.js"></script>
