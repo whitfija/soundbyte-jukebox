@@ -94,6 +94,40 @@ router.get('/pair', requireAuth, async (req, res) => {
   }
 });
 
+// /battle/grid - pick N albums for grid sorting
+router.get('/grid', requireAuth, async (req, res) => {
+  try {
+    const count = Math.min(Number(req.query.count) || 9, 25);
+    const windowSize = Number(req.query.window) || 250;
+
+    const snapshot = await admin.firestore()
+      .collection('albums')
+      .select('albumID', 'artist', 'album', 'imageurl', 'ranking')
+      .get();
+
+    const albums = snapshot.docs.map(d => d.data());
+
+    if (albums.length < 2) {
+      throw new Error('not enough albums');
+    }
+
+    const cap = Math.min(count, albums.length);
+
+    // pick a random anchor, then nearest neighbors by ranking for a coherent sort set
+    const anchor = albums[Math.floor(Math.random() * albums.length)];
+    const others = albums
+      .filter(a => a.albumID !== anchor.albumID)
+      .sort((a, b) => Math.abs(a.ranking - anchor.ranking) - Math.abs(b.ranking - anchor.ranking));
+
+    const selected = [anchor, ...others.slice(0, cap - 1)]
+      .sort((a, b) => a.ranking - b.ranking);
+
+    res.render('battle-grid', { albums: selected, windowSize, count: cap });
+  } catch (err) {
+    res.status(400).send(err.message);
+  }
+});
+
 router.post('/move', requireAuth, async (req, res) => {
   const { winnerID, loserID } = req.body;
 

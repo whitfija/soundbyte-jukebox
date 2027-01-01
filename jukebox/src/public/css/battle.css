@@ -139,3 +139,35 @@
         max-width: 320px;
     }
 }
+
+/* ---------------- battle grid ---------------- */
+
+.grid-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+}
+
+.grid-controls label {
+    font-family: 'FatAlbert', 'Courier New';
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.grid-card.selected {
+    outline: 4px solid var(--sunflower-yellow);
+    outline-offset: 2px;
+}
+
+.grid-card.winner {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0,0,0,0.4);
+}
+
+.grid-card.loser {
+    opacity: 0.4;
+}
