@@ -24,8 +24,10 @@ jobs:
           channelId: live
           projectId: soundbyte-jukebox
           entryPoint: jukebox/src
-      - run: echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUNDBYTE_JUKEBOX }}" > /tmp/sa-key.json
-      - run: gcloud auth activate-service-account --key-file=/tmp/sa-key.json
+      - name: Write service account key
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUNDBYTE_JUKEBOX }}
+        run: printf '%s' "$SA_KEY" > /tmp/sa-key.json
       - run: firebase deploy --only functions --project soundbyte-jukebox
         working-directory: jukebox/src
         env:

@@ -23,23 +23,43 @@ app.get('/_ah/health', (req, res) => {
 
 // session setup
 app.use(cookieParser());
-app.use(
-  session({
-      store: new FirestoreStore({
-          database: admin.firestore()
-      }),
-      name: '__session',
-      secret: "i-quite-like-music-and-my-name-is-jakob-2154",
-      resave: true,
-      saveUninitialized: true,
-      cookie: {
-          expires: 86400000, 
-          maxAge: 86400000, // 1 day
-          secure: false,
-          httpOnly: false
-      }
-  })
-);
+// used only if settings/cred has no sessionsecret field
+const FALLBACK_SESSION_SECRET = "i-quite-like-music-and-my-name-is-jakob-2154";
+
+async function createSession() {
+  const creds = await admin.firestore().collection('settings').doc('cred').get();
+  const secret = creds.data()?.sessionsecret || FALLBACK_SESSION_SECRET;
+
+  return session({
+        store: new FirestoreStore({
+            database: admin.firestore()
+        }),
+        name: '__session',
+        secret,
+        resave: true,
+        saveUninitialized: true,
+        cookie: {
+            expires: 86400000, 
+            maxAge: 86400000, // 1 day
+            secure: false,
+            httpOnly: false
+        }
+    });
+}
+
+// built on the first request, then reused by this instance
+let sessionPromise;
+
+app.use(async (req, res, next) => {
+  try {
+    sessionPromise ??= createSession();
+    const sessionMiddleware = await sessionPromise;
+    sessionMiddleware(req, res, next);
+  } catch (error) {
+    sessionPromise = undefined; // retry on the next request
+    next(error);
+  }
+});
 
 // public folder --> static files
 app.use('/public', express.static('./public'));
