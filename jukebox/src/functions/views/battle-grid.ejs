@@ -34,9 +34,10 @@
                 </select>
             </label>
             <button id="reshuffleGrid">reshuffle</button>
+            <button id="saveGridOrder">save order</button>
         </div>
 
-        <p id="gridStatus">click the winner first, then the loser</p>
+        <p id="gridStatus">drag albums to reorder, then save</p>
 
         <div class="albums-grid" id="battleGrid">
             <% albums.forEach(album => { %>
@@ -52,6 +53,7 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
     <script src="/js/battle-grid.js"></script>
 </body>
 </html>

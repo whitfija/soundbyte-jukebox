@@ -1,4 +1,12 @@
 {
-  "indexes": [],
+  "indexes": [
+    {
+      "collectionGroup": "albums",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ranking", "order": "ASCENDING" }
+      ]
+    }
+  ],
   "fieldOverrides": []
 }
