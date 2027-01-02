@@ -17,18 +17,13 @@ jobs:
         working-directory: jukebox/src
       - run: npm install
         working-directory: jukebox/src/functions
-      - uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUNDBYTE_JUKEBOX }}
-          channelId: live
-          projectId: soundbyte-jukebox
-          entryPoint: jukebox/src
+      - run: npm test
+        working-directory: jukebox/src/functions
       - name: Write service account key
         env:
           SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUNDBYTE_JUKEBOX }}
         run: printf '%s' "$SA_KEY" > /tmp/sa-key.json
-      - run: firebase deploy --only functions --project soundbyte-jukebox
+      - run: firebase deploy --only functions,hosting --project soundbyte-jukebox
         working-directory: jukebox/src
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/sa-key.json
