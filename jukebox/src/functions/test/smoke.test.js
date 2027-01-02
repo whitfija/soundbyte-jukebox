@@ -141,6 +141,15 @@ async function main() {
       assert.deepStrictEqual(order().filter(id => ids.includes(id)), ids);
       assertClean();
     }
+    // the largest grid size picks and saves in one go
+    seed(range(1200));
+    const big = (await pickGrid(200, 250)).map(a => a.albumID);
+    assert.strictEqual(new Set(big).size, 200);
+    const reordered = shuffled(big);
+    await post('/battle/save-grid', { ids: reordered });
+    assert.deepStrictEqual(order().filter(id => reordered.includes(id)), reordered);
+    assertClean();
+
     console.log('all tests passed');
   } finally {
     server.close();
