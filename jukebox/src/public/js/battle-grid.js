@@ -35,22 +35,13 @@ document.getElementById('saveGridOrder')
   .addEventListener('click', async () => {
     const items = Array.from(grid.querySelectorAll('.grid-card'));
 
-    // assign sequential rankings starting from minRank, in drag order
-    const currentRanks = items.map(card => {
-      const rankEl = card.querySelector('.album-ranking');
-      return parseInt(rankEl.textContent.replace('#', '')) || 0;
-    });
-    const minRank = Math.min(...currentRanks);
-
-    const newOrder = items.map((card, index) => ({
-      id: card.dataset.id,
-      ranking: minRank + index
-    }));
+    // send IDs in drag order; server computes rankings around unselected albums
+    const newOrder = items.map(card => card.dataset.id);
 
     const res = await fetch('/battle/save-grid', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ albums: newOrder })
+      body: JSON.stringify({ ids: newOrder })
     });
 
     if (res.ok) {

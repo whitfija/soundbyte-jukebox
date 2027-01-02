@@ -194,64 +194,36 @@ router.post('/move', requireAuth, async (req, res) => {
 });
 
 // /battle/save-grid - save reordered grid with proper shifting
+// Selected albums flow around unselected albums, preserving rankings where possible
 router.post('/save-grid', requireAuth, async (req, res) => {
-  const { albums } = req.body; // [{ id, ranking }] in new drag order
+  const { ids } = req.body; // array of album IDs in new drag order
 
   const albumsRef = admin.firestore().collection('albums');
 
   try {
-    const albumIDs = albums.map(a => Number(a.id));
+    const selectedIDs = ids.map(Number);
 
-    // fetch all submitted docs
-    const chunkSize = 30;
-    let allDocs = [];
-    for (let i = 0; i < albumIDs.length; i += chunkSize) {
-      const chunk = albumIDs.slice(i, i + chunkSize);
-      const snapshot = await albumsRef.where('albumID', 'in', chunk).get();
-      allDocs.push(...snapshot.docs);
-    }
+    // fetch all albums with rankings
+    const snapshot = await albumsRef.select('albumID', 'ranking').get();
+    const allAlbums = snapshot.docs.map(d => ({ id: d.data().albumID, ranking: d.data().ranking, ref: d.ref }));
 
-    const foundIDs = allDocs.map(doc => doc.data().albumID);
-    const missingAlbums = albums.filter(a => !foundIDs.includes(Number(a.id)));
-    if (missingAlbums.length > 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'some albums not found',
-        missing: missingAlbums.map(a => a.id)
-      });
-    }
+    const selectedSet = new Set(selectedIDs);
 
-    // submitted albums sorted by their new drag position (ranking field = new position index)
-    const sortedSubmitted = [...albums].sort((a, b) => a.ranking - b.ranking);
-    const minRank = sortedSubmitted[0].ranking;
-    const n = sortedSubmitted.length;
+    // unselected albums keep their rankings
+    const unselected = allAlbums.filter(a => !selectedSet.has(a.id));
 
-    // get all albums with ranking >= minRank
-    const allAboveSnapshot = await albumsRef
-      .where('ranking', '>=', minRank)
-      .orderBy('ranking')
-      .get();
-    const allAboveDocs = allAboveSnapshot.docs;
-
-    const submittedIds = new Set(albumIDs);
     const batch = admin.firestore().batch();
 
-    // assign sequential rankings to submitted albums starting from minRank
-    sortedSubmitted.forEach((a, i) => {
-      const doc = allAboveDocs.find(d => d.data().albumID === Number(a.id));
-      if (doc) {
-        batch.update(doc.ref, { ranking: minRank + i });
-      }
-    });
+    // selected albums in drag order: position index determines slot among selected
+    selectedIDs.forEach((id, position) => {
+      const album = allAlbums.find(a => a.id === id);
+      if (!album || album.ranking === undefined) return;
 
-    // bump non-submitted albums down to make room
-    let nextRank = minRank + n;
-    allAboveDocs.forEach(doc => {
-      const id = doc.data().albumID;
-      if (!submittedIds.has(id)) {
-        batch.update(doc.ref, { ranking: nextRank });
-        nextRank++;
-      }
+      // count unselected albums with ranking below this album's current ranking
+      const unselectedBefore = unselected.filter(a => a.ranking < album.ranking).length;
+      const newRanking = unselectedBefore + position + 1;
+
+      batch.update(album.ref, { ranking: newRanking });
     });
 
     await batch.commit();
