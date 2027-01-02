@@ -35,20 +35,19 @@ document.getElementById('saveGridOrder')
   .addEventListener('click', async () => {
     const items = Array.from(grid.querySelectorAll('.grid-card'));
 
-    // find the lowest ranking in the set so we preserve the range
+    // assign sequential rankings starting from minRank, in drag order
     const currentRanks = items.map(card => {
       const rankEl = card.querySelector('.album-ranking');
       return parseInt(rankEl.textContent.replace('#', '')) || 0;
     });
     const minRank = Math.min(...currentRanks);
 
-    // assign sequential rankings starting from minRank, in drag order
     const newOrder = items.map((card, index) => ({
       id: card.dataset.id,
       ranking: minRank + index
     }));
 
-    const res = await fetch('/album/save-order', {
+    const res = await fetch('/battle/save-grid', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ albums: newOrder })
