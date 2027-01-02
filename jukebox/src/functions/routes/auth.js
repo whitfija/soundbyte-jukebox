@@ -6,6 +6,11 @@ exports.requireAuth = async (req, res, next) => {
         return next();
     }
     
+    // fetch() saves: fail loudly instead of returning the login page with a 200
+    if (req.is('application/json') && !req.query.password) {
+        return res.status(401).json({ success: false, message: 'not logged in' });
+    }
+
     req.session.returnTo = req.originalUrl;
     
     // check for password in query

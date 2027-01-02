@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (response.ok) {
                 alert('album order saved successfully!');
+                window.location.reload(); // show the new numbers
             } else {
                 console.error('failed to save order');
                 alert('failed to save order');
