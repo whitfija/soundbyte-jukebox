@@ -61,7 +61,7 @@ router.get('/pair', requireAuth, async (req, res) => {
 // /battle/grid - pick N albums for grid sorting
 router.get('/grid', requireAuth, async (req, res) => {
   try {
-    const count = Math.min(Number(req.query.count) || 9, 25);
+    const count = Math.min(Number(req.query.count) || 9, 200);
     const windowSize = Number(req.query.window) || 250;
     const idsParam = req.query.ids;
 
