@@ -125,9 +125,18 @@ router.get('/grid', requireAuth, async (req, res) => {
     } else {
       const cap = Math.min(count, albums.length);
 
-      // pick `cap` random albums from the full range (not a subsection)
-      const shuffled = [...albums].sort(() => 0.5 - Math.random());
-      selected = shuffled.slice(0, cap).sort((a, b) => a.ranking - b.ranking);
+      // pick a random anchor, then find albums within the difficulty window
+      const anchor = albums[Math.floor(Math.random() * albums.length)];
+      const nearby = albums.filter(a =>
+        a.albumID !== anchor.albumID &&
+        Math.abs(a.ranking - anchor.ranking) <= windowSize
+      );
+
+      const pool = nearby.length ? nearby : albums.filter(a => a.albumID !== anchor.albumID);
+      const poolShuffled = [...pool].sort(() => 0.5 - Math.random());
+
+      selected = [anchor, ...poolShuffled.slice(0, cap - 1)]
+        .sort((a, b) => a.ranking - b.ranking);
     }
 
     res.render('battle-grid', { albums: selected, windowSize, count: selected.length });
