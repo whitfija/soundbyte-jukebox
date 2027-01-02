@@ -76,7 +76,6 @@ router.post('/save-order', async (req, res) => {
     // console.log('first 5 albums being processed:', albums.slice(0, 5));
 
     try {
-        const batch = admin.firestore().batch();
         const albumsRef = admin.firestore().collection('albums');
         
         // convert ids to numbers

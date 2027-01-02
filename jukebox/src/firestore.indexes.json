@@ -6,6 +6,14 @@
       "fields": [
         { "fieldPath": "ranking", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "albums",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ranking", "order": "ASCENDING" },
+        { "fieldPath": "albumID", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []
